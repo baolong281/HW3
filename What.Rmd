@@ -1,0 +1,100 @@
+---
+title: "Homework 3"
+author: "Dylan Huynh"
+date: "2025-10-02"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Reccomendation
+
+The company should redesign the website based on the criteria for success. Our statistical tests constructed a 95% confidence interval in the difference in mean sales based on design, and we can conclude that we are 
+95% confidence that mean sales for the new designs is between \$2.77 and \$4.55 higher. From this
+confidence interval, we can also conclude the new design will lead to an average increase in sales larger
+that \$1.80 per customer.
+
+In addition to these statistics, if we create boxplots by design for the sales volume, we see
+the distribution of sales for the new design is skewed significantly higher than 
+that of the old design. We also visualize the net promoter score in the same way, and 
+see that customers seem to recommend the site with the new design more than the old one. 
+
+# Alternative Statement
+
+An alternative statement is to not continue with the redesign, as the design was not the 
+contributing factor to the increase in sales.
+This is because the results are purely observational and we cannot make causal inference from it. As such,
+the difference in sales cannot be fully attributed to the redesign, as there may be other confounders
+such as if there was a sale that went live right when the redesign happened, which instead boosted sales. 
+
+
+
+```{r, echo=FALSE}
+library(tidyverse)
+library(ggplot2)
+library(colorfindr)
+
+df <- read.csv("homework3_data.csv")
+
+df <- df %>% 
+  mutate(design=factor(design))
+
+head(df)
+```
+
+# Palette
+
+```{r}
+colors <- get_colors("./anthropic.png")
+palette <- make_palette(colors)
+palette
+
+```
+
+# Visualizations
+
+```{r}
+ggplot(df, aes(x = design, y = sales, fill = design)) +  
+  geom_boxplot() +
+  scale_fill_manual(values = c(palette[3], palette[7])) +
+  theme_bw() +
+  labs(
+      x = "Design Type",       
+      y = "Sales ($)",        
+      fill = "Design Legend",
+      title = "Sales Boxplots by Designs"
+    )
+```
+
+```{r}
+ggplot(df, aes(x = design, y = nps, fill = design)) +  
+  geom_boxplot() +
+  scale_fill_manual(values = c(palette[3], palette[7])) +
+  theme_bw() +
+  labs(
+      x = "Design Type",       
+      y = "Net Promote Score",        
+      fill = "Design Legend",
+      title = "Net Promoter Scores by Design"
+    )
+```
+
+# Statistical Tests
+
+```{r}
+sales_old <- df$sales[df$design == levels(df$design)[1]]  
+sales_new <- df$sales[df$design == levels(df$design)[2]] 
+
+
+print(levels(df$design))
+print(t.test(sales_old, sales_new, conf.level = 0.95))
+```
+
+
+
+
+
